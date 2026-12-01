@@ -42,6 +42,7 @@ struct RootView: View {
 
 private struct RootTabs: View {
     @Environment(\.modelContext) private var modelContext
+    @StateObject private var backup = SessionBackupController()
     @State private var tab = 0
 
     var body: some View {
@@ -58,6 +59,25 @@ private struct RootTabs: View {
         }
         .tint(AppTheme.gold)
         .preferredColorScheme(.dark)
+        .environmentObject(backup)
+        .onOpenURL { url in
+            backup.openFile(url)
+        }
+        .modifier(
+            SessionBackupChrome(
+                backup: backup,
+                presentsFiles: true,
+                presentsChoice: !backup.showList,
+                presentsAlert: !backup.showList
+            )
+        )
+        .sheet(isPresented: $backup.showList) {
+            NavigationStack {
+                BackupListView()
+            }
+            .environmentObject(backup)
+            .preferredColorScheme(.dark)
+        }
         .task {
             if let settings = try? AppBootstrap.ensureSettings(context: modelContext) {
                 // Onboarding and reminders are gone. Leave the diary rows alone.
