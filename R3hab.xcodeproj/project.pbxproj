@@ -9,6 +9,8 @@
 		A9C1E7B3D5F24A6B8C0D1E2F /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
 		47BB8B5BD9DC42688F8565F5 /* AppBootstrap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBootstrap.swift; sourceTree = "<group>"; };
 		A11E0001A2B3C4D5E6F70051 /* BackupLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupLibrary.swift; sourceTree = "<group>"; };
+		B1C2D3E4F5A64789A0B1C2E1 /* BackupDocument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupDocument.swift; sourceTree = "<group>"; };
+		B1C2D3E4F5A64789A0B1C2E3 /* SessionBackupUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionBackupUI.swift; sourceTree = "<group>"; };
 		A11E0001A2B3C4D5E6F70053 /* BackupRestore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupRestore.swift; sourceTree = "<group>"; };
 		ED9AA8F2B526430384E46937 /* ExportImport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportImport.swift; sourceTree = "<group>"; };
 		4670AE5C99794407900C0055 /* ModelMapping.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelMapping.swift; sourceTree = "<group>"; };
@@ -67,6 +69,8 @@
 		A9C1E7B3D5F24A6B8C0D1E30 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9C1E7B3D5F24A6B8C0D1E2F /* AppTheme.swift */; };
 		FDA3629C61C34CC3BD1D6245 /* AppBootstrap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47BB8B5BD9DC42688F8565F5 /* AppBootstrap.swift */; };
 		A11E0001A2B3C4D5E6F70052 /* BackupLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11E0001A2B3C4D5E6F70051 /* BackupLibrary.swift */; };
+		B1C2D3E4F5A64789A0B1C2E2 /* BackupDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C2D3E4F5A64789A0B1C2E1 /* BackupDocument.swift */; };
+		B1C2D3E4F5A64789A0B1C2E4 /* SessionBackupUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C2D3E4F5A64789A0B1C2E3 /* SessionBackupUI.swift */; };
 		A11E0001A2B3C4D5E6F70054 /* BackupRestore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11E0001A2B3C4D5E6F70053 /* BackupRestore.swift */; };
 		C8AA74C5945642A19791C95D /* ExportImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED9AA8F2B526430384E46937 /* ExportImport.swift */; };
 		1EC20FFAE0C148A788E5AEEE /* ModelMapping.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4670AE5C99794407900C0055 /* ModelMapping.swift */; };
@@ -120,6 +124,7 @@
 			isa = PBXGroup;
 			children = (
 				6C4EDF31EEAE49F9BB0314A3 /* HistoryView.swift */,
+				B1C2D3E4F5A64789A0B1C2E3 /* SessionBackupUI.swift */,
 			);
 			path = History;
 			sourceTree = "<group>";
@@ -192,6 +197,7 @@
 				47BB8B5BD9DC42688F8565F5 /* AppBootstrap.swift */,
 				0B121FF0B2974BD1A2491DB9 /* LogStore.swift */,
 				A11E0001A2B3C4D5E6F70051 /* BackupLibrary.swift */,
+				B1C2D3E4F5A64789A0B1C2E1 /* BackupDocument.swift */,
 				A11E0001A2B3C4D5E6F70053 /* BackupRestore.swift */,
 				ED9AA8F2B526430384E46937 /* ExportImport.swift */,
 				4670AE5C99794407900C0055 /* ModelMapping.swift */,
@@ -316,6 +322,8 @@
 				552F78FBAED045749D43C322 /* RootView.swift in Sources */,
 				FDA3629C61C34CC3BD1D6245 /* AppBootstrap.swift in Sources */,
 				A11E0001A2B3C4D5E6F70052 /* BackupLibrary.swift in Sources */,
+				B1C2D3E4F5A64789A0B1C2E2 /* BackupDocument.swift in Sources */,
+				B1C2D3E4F5A64789A0B1C2E4 /* SessionBackupUI.swift in Sources */,
 				A11E0001A2B3C4D5E6F70054 /* BackupRestore.swift in Sources */,
 				C8AA74C5945642A19791C95D /* ExportImport.swift in Sources */,
 				1EC20FFAE0C148A788E5AEEE /* ModelMapping.swift in Sources */,

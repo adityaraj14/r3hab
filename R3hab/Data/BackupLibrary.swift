@@ -13,6 +13,10 @@ struct BackupSummary: Equatable, Sendable {
     /// Reads only the keys the list needs. Throws when the data is not an R3hab backup.
     static func read(_ data: Data) throws -> BackupSummary {
         let peek = try BackupLibrary.decoder.decode(Peek.self, from: data)
+        guard (BackupDocument.minimumSupportedSchemaVersion...BackupDocument.schemaVersion)
+            .contains(peek.schemaVersion) else {
+            throw ExportImportError.unsupportedSchema(peek.schemaVersion)
+        }
         let days = peek.dailyCheckIns.map(\.date) + peek.trainingSessions.map(\.date)
         return BackupSummary(
             exportedAt: peek.exportedAt,
@@ -138,21 +142,39 @@ struct BackupLibrary {
 
 /// Backup list text. ASD-STE100: short sentences, one instruction each.
 enum BackupCopy {
+    static let menuTitle = "Backup"
+    static let exportButton = "Export a backup"
+    static let importButton = "Import a backup"
+    static let listButton = "Saved backups"
     static let listTitle = "Backups"
     static let emptyTitle = "No backups"
-    static let emptyBody = "Export a backup in Settings. R3hab keeps a copy of each backup here."
-    static let listFooter = "R3hab keeps each backup on this iPhone. R3hab does not send backups to a cloud service. Tap a backup to restore it. To delete a backup, swipe left."
-    static let restoreTitle = "Restore this backup?"
-    static let restoreButton = "Restore"
+    static let emptyBody = "Export a backup from Log. R3hab keeps a copy of each backup here."
+    static let listFooter = "R3hab keeps each backup on this iPhone. R3hab does not send backups to a cloud service. Tap a backup to import it. To delete a backup, swipe left."
+    static let importTitle = "Import this backup?"
+    static let mergeButton = "Merge"
+    static let replaceButton = "Replace"
+    static let exportFailedTitle = "Export failed"
+    static let importFailedTitle = "Import failed"
+    static let importCompleteTitle = "Import complete"
+    static let deleteFailedTitle = "Delete failed"
+    static let deleteFailedMessage = "R3hab cannot delete this backup."
+    static let restoreTitle = "Import this backup?"
+    static let restoreButton = "Replace"
+
+    static func importChoice(_ summary: BackupSummary) -> String {
+        "This file has \(counts(summary)). "
+            + "Merge updates the matching sessions and check-ins. R3hab keeps the other records. "
+            + "Replace removes the current sessions and check-ins. Then R3hab restores this file. "
+            + "Replace also uses the settings in this file. "
+            + "You cannot undo Replace. R3hab saves a copy of the current data before Replace."
+    }
 
     static func restoreMessage(_ summary: BackupSummary) -> String {
-        "This replaces the current data. R3hab removes all current check-ins and sessions. "
-            + "Then R3hab restores \(counts(summary)) and the settings from this backup. "
-            + "You cannot undo this. To keep the current data, export a backup first."
+        importChoice(summary)
     }
 
     static func restoredMessage(sessions: Int, checkIns: Int) -> String {
-        "R3hab restored \(plural(sessions, "session")) and \(plural(checkIns, "check-in"))."
+        "The log now has \(plural(sessions, "session")) and \(plural(checkIns, "check-in"))."
     }
 
     /// "3 sessions, 14 check-ins"
