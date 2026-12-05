@@ -133,7 +133,9 @@ final class BackupLibraryTests: XCTestCase {
 
     func testCopyUsesSingularForOne() {
         XCTAssertEqual(BackupCopy.plural(1, "session"), "1 session")
-        XCTAssertEqual(BackupCopy.restoredMessage(sessions: 1, checkIns: 2), "R3hab restored 1 session and 2 check-ins.")
+        XCTAssertEqual(BackupCopy.restoredMessage(sessions: 1, checkIns: 2), "The log now has 1 session and 2 check-ins.")
+        XCTAssertFalse(BackupCopy.emptyBody.contains("Settings"))
+        XCTAssertTrue(BackupCopy.emptyBody.contains("Log"))
     }
 
     /// Before a restore replaces data, the current backup is added to the list first.
@@ -149,7 +151,7 @@ final class BackupLibraryTests: XCTestCase {
         XCTAssertEqual(try library.data(for: restoreTarget), older)
     }
 
-    /// The live export JSON (pretty + iso8601) must land in the library — same path Settings uses.
+    /// The live export JSON (pretty + iso8601) must land in the library — same path Log → Export uses.
     func testRealExportShapeAddsToLibrary() throws {
         // Mimic ExportImportService.makeEncoder output keys BackupSummary.Peek needs.
         let encoder = JSONEncoder()

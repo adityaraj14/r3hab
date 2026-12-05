@@ -5,6 +5,7 @@ import SwiftUI
 /// Past sessions, the load from each exercise, and a short trend.
 struct SessionLogView: View {
     @Environment(\.modelContext) private var modelContext
+    @EnvironmentObject private var backup: SessionBackupController
     @Query(sort: \TrainingSession.date, order: .reverse) private var sessions: [TrainingSession]
 
     @State private var pendingDelete: SessionLogEntry?
@@ -34,6 +35,28 @@ struct SessionLogView: View {
             .appCanvas()
             .navigationTitle("Log")
             .accessibilityIdentifier("session-log")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Button(BackupCopy.exportButton, systemImage: "square.and.arrow.up") {
+                            backup.export(context: modelContext)
+                        }
+                        .accessibilityIdentifier("log-backup-export")
+                        Button(BackupCopy.importButton, systemImage: "square.and.arrow.down") {
+                            backup.showImporter = true
+                        }
+                        .accessibilityIdentifier("log-backup-import")
+                        Button(BackupCopy.listButton, systemImage: "clock.arrow.circlepath") {
+                            backup.showList = true
+                        }
+                        .accessibilityIdentifier("log-backup-list")
+                    } label: {
+                        Image(systemName: "ellipsis.circle")
+                    }
+                    .accessibilityLabel(BackupCopy.menuTitle)
+                    .accessibilityIdentifier("log-backup-menu")
+                }
+            }
             .alert(
                 "Delete this entry?",
                 isPresented: Binding(
@@ -271,6 +294,7 @@ struct LoadTrendChart: View {
 
 #Preview {
     SessionLogView()
+        .environmentObject(SessionBackupController())
         .modelContainer(for: [DailyCheckIn.self, TrainingSession.self, AppSettings.self], inMemory: true)
         .preferredColorScheme(.dark)
 }
