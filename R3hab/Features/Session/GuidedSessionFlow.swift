@@ -21,13 +21,18 @@ struct GuidedSessionFlow: View {
     /// Set when he opens a saved row from Log. The form then has one exercise and saves in place.
     private let editing: TrainingSession?
     private let editDraft: ExerciseEntryDraft?
+    /// Steps text when the form opened. An untouched field is not a new value,
+    /// so a later step refresh can stay on the row.
+    private let openedStepsText: String
 
     init(editing: TrainingSession? = nil) {
         self.editing = editing
         let draft = editing.flatMap { SessionEdit.draft(from: $0.snapshot) }
         self.editDraft = draft
+        let openedSteps = editing?.stepCount.map(String.init) ?? ""
+        self.openedStepsText = openedSteps
         _sessionDate = State(initialValue: editing?.date ?? Date())
-        _stepsText = State(initialValue: editing?.stepCount.map(String.init) ?? "")
+        _stepsText = State(initialValue: openedSteps)
         _edits = State(initialValue: draft.map { [$0] })
     }
 
@@ -543,7 +548,7 @@ struct GuidedSessionFlow: View {
         let day = GuidedSessionDraft.sessionDay(chosen: sessionDate, now: Date())
         let dayChanged = !Calendar.current.isDate(day, inSameDayAs: original.date)
         let typed = Int(stepsText.filter(\.isNumber))
-        let typedChanged = stepsText != (original.stepCount.map(String.init) ?? "")
+        let typedChanged = stepsText != openedStepsText
         Task {
             var fetched: Int?
             if dayChanged && !typedChanged {

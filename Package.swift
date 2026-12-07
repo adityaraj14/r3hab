@@ -57,6 +57,7 @@ let package = Package(
                 "Domain/WorkoutStreak.swift",
                 "Domain/NotificationRoute.swift",
                 "Domain/SessionUpsert.swift",
+                "Domain/SessionStepRefresh.swift",
                 "Domain/IncompleteRecords.swift",
                 "Domain/TrainingLoad.swift",
                 "Domain/RehabGuide.swift"
@@ -87,6 +88,7 @@ let package = Package(
                 "BackupDocumentTests.swift",
                 "TodayEveningPromptTests.swift",
                 "SessionUpsertTests.swift",
+                "SessionStepRefreshTests.swift",
                 "IncompleteRecordsTests.swift",
                 "MorningPainTests.swift",
                 "TrainingLoadTests.swift"

@@ -4,11 +4,13 @@ import SwiftUI
 /// Home is the quote, today's step count, and one way into a session.
 /// Nothing asks him to log. Steps stay read-only. Apple Health asks for access
 /// once, the first time Home opens. Show stays as a fallback.
+/// Refresh reads today's steps again and saves that count on today's sessions.
 struct HomeView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var steps = TodayStepsReader()
     @State private var showLogger = false
+    @State private var refreshingSteps = false
 
     private var quote: MotivationalQuote {
         MotivationalQuotes.quote(on: Date())
@@ -47,14 +49,11 @@ struct HomeView: View {
             #if DEBUG
             await HealthKitStepSeed.seedIfRequested()
             #endif
-            await steps.refresh()
-            if steps.state == .notAsked {
-                await steps.allowAndLoad()
-            }
+            await loadTodaySteps()
         }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
-            Task { await steps.refresh() }
+            Task { await loadTodaySteps() }
         }
         .fullScreenCover(isPresented: $showLogger) {
             GuidedSessionFlow()
@@ -97,20 +96,12 @@ struct HomeView: View {
     /// Today's steps in a quiet card under the quote.
     private var stepsCard: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
+            HStack(alignment: .center) {
                 Text(TodayStepsCopy.title)
                     .font(.subheadline)
                     .foregroundStyle(AppTheme.quiet)
                 Spacer(minLength: 0)
-                if steps.state == .notAsked {
-                    Button("Show") {
-                        Task { await steps.allowAndLoad() }
-                    }
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(AppTheme.gold)
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("home-steps-show")
-                }
+                stepsAction
             }
             Text(TodayStepsCopy.value(steps.state))
                 .font(.system(.title, design: .serif).monospacedDigit())
@@ -127,6 +118,77 @@ struct HomeView: View {
         .posterCard(radius: 20)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("home-steps")
+    }
+
+    /// Show asks once. Refresh reads today's steps again.
+    @ViewBuilder
+    private var stepsAction: some View {
+        if refreshingSteps {
+            ProgressView()
+                .controlSize(.small)
+                .tint(AppTheme.gold)
+                .accessibilityLabel("Refreshing steps")
+                .accessibilityIdentifier("home-steps-refreshing")
+        } else if steps.state == .notAsked {
+            Button("Show") {
+                Task { await loadTodaySteps() }
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(AppTheme.gold)
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("home-steps-show")
+        } else {
+            Button("Refresh") {
+                Task { await refreshTodaySteps() }
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(AppTheme.gold)
+            .buttonStyle(.plain)
+            .accessibilityLabel("Refresh steps")
+            .accessibilityIdentifier("home-steps-refresh")
+        }
+    }
+
+    /// Reads today's steps. The first time, this also asks Apple Health.
+    /// A failed read leaves the Home number and the stored counts as they are.
+    private func loadTodaySteps() async {
+        if let count = await steps.refresh() {
+            storeTodaySteps(count)
+            return
+        }
+        guard steps.state == .notAsked else { return }
+        if let count = await steps.allowAndLoad() {
+            storeTodaySteps(count)
+        }
+    }
+
+    private func refreshTodaySteps() async {
+        guard !refreshingSteps else { return }
+        refreshingSteps = true
+        defer { refreshingSteps = false }
+        await loadTodaySteps()
+    }
+
+    /// Saves a successful read onto every session dated today, including drafts.
+    private func storeTodaySteps(_ count: Int) {
+        guard let sessions = try? modelContext.fetch(FetchDescriptor<TrainingSession>()) else { return }
+        let updated = SessionStepRefresh.apply(
+            steps: count,
+            to: sessions.map(\.snapshot),
+            on: Date()
+        )
+        var changed = false
+        let now = Date()
+        for session in sessions {
+            guard let row = updated.first(where: { $0.id == session.id }) else { continue }
+            guard session.stepCount != row.stepCount else { continue }
+            session.stepCount = row.stepCount
+            session.updatedAt = now
+            changed = true
+        }
+        if changed {
+            try? modelContext.save()
+        }
     }
 }
 

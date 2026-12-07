@@ -109,47 +109,59 @@ final class TodayStepsReader: ObservableObject {
     @Published private(set) var state: TodayStepsState = .notAsked
     private var requesting = false
 
-    func refresh() async {
+    /// Re-reads today's steps. Returns the count only when the read succeeds.
+    /// A failed read keeps the last count on screen and returns nil.
+    @discardableResult
+    func refresh() async -> Int? {
         guard HealthKitSteps.isAvailable else {
-            state = .unavailable
-            return
+            if !showingCount { state = .unavailable }
+            return nil
         }
         if await HealthKitSteps.needsAuthorizationPrompt() {
-            state = .notAsked
-            return
+            if !showingCount { state = .notAsked }
+            return nil
         }
-        await load()
+        return await load()
     }
 
-    func allowAndLoad() async {
-        guard state == .notAsked, !requesting else { return }
+    @discardableResult
+    func allowAndLoad() async -> Int? {
+        guard state == .notAsked, !requesting else { return nil }
         requesting = true
         defer { requesting = false }
         guard HealthKitSteps.isAvailable else {
             state = .unavailable
-            return
+            return nil
         }
         do {
             try await HealthKitSteps.requestAuthorization()
         } catch {
             state = .unavailable
-            return
+            return nil
         }
         if await HealthKitSteps.needsAuthorizationPrompt() {
             state = .notAsked
-            return
+            return nil
         }
-        await load()
+        return await load()
     }
 
-    private func load() async {
+    private var showingCount: Bool {
+        if case .count = state { return true }
+        return false
+    }
+
+    private func load() async -> Int? {
         do {
             let count = try await HealthKitSteps.steps(on: Date())
             state = .count(count)
+            return count
         } catch HealthKitStepsError.noData {
-            state = .noData
+            if !showingCount { state = .noData }
+            return nil
         } catch {
-            state = .unavailable
+            if !showingCount { state = .unavailable }
+            return nil
         }
     }
 }
