@@ -24,6 +24,7 @@ struct R3habApp: App {
             // background. RootView flushes before suspension.
             RootView()
                 .modelContainer(container)
+                .preferredColorScheme(.dark)
         }
     }
 }

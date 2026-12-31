@@ -7,7 +7,6 @@ import SwiftUI
 struct GuidedSessionFlow: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
-    @ObservedObject private var theme = ThemeStore.shared
     @Query(sort: \TrainingSession.createdAt, order: .reverse) private var sessions: [TrainingSession]
     @Query private var settingsList: [AppSettings]
 
@@ -81,6 +80,7 @@ struct GuidedSessionFlow: View {
             refreshEditSteps(for: newDate)
         }
         .accessibilityIdentifier("guided-session-screen")
+        .preferredColorScheme(.dark)
     }
 
     private var exerciseStep: some View {
@@ -161,6 +161,7 @@ struct GuidedSessionFlow: View {
                             }
                             HStack {
                                 Text(AppTheme.painCaption(log.painDuring))
+                                    .foregroundStyle(AppTheme.pain(log.painDuring))
                                 Spacer()
                                 if let total = TrainingLoad.summary(
                                     poundReps: lines.reduce(0) { $0 + $1.poundReps },
@@ -168,10 +169,10 @@ struct GuidedSessionFlow: View {
                                 ) {
                                     Text(total)
                                         .monospacedDigit()
+                                        .foregroundStyle(AppTheme.accent)
                                 }
                             }
                             .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(AppTheme.pain(log.painDuring))
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(16)
@@ -181,7 +182,7 @@ struct GuidedSessionFlow: View {
                 if let saveError {
                     Text(saveError)
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(AppTheme.accent)
+                        .foregroundStyle(AppTheme.gold)
                 }
             }
             .padding(24)
@@ -231,7 +232,7 @@ struct GuidedSessionFlow: View {
             if let issue, !onReview {
                 Text(issue)
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(AppTheme.accent)
+                    .foregroundStyle(AppTheme.gold)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("guided-issue")
             }

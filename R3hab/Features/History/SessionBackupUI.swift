@@ -121,6 +121,7 @@ struct SessionBackupChrome: ViewModifier {
             .sheet(isPresented: presentsFiles ? $backup.showShare : .constant(false)) {
                 if let url = backup.exportURL {
                     BackupShareSheet(url: url)
+                        .preferredColorScheme(.dark)
                 }
             }
             .confirmationDialog(

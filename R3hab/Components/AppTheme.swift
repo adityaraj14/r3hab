@@ -1,34 +1,48 @@
 import SwiftUI
 
-/// View-facing tokens. Each value comes from the current review theme.
+/// True black, white type, one electric lime pop. Color is a highlight —
+/// the streak count, the chain, the next action — not a tint on every surface.
 enum AppTheme {
-    @MainActor
-    private static var palette: ThemePalette { ThemeStore.shared.palette }
+    /// Volt. Next action, streak count, hard-chain beads. Matches AccentColor.
+    static let gold = Color(red: 0.84, green: 1.0, blue: 0.18)
+    /// Text on top of the lime fill.
+    static let ink = Color(white: 0.05)
+    static let canvas = Color.black
+    /// Warm charcoal. Cards stay dark, with less of a cold gray wash.
+    static let surface = Color(red: 0.118, green: 0.102, blue: 0.086)
+    static let ivory = Color.white
+    static let quiet = Color(white: 0.72)
+    /// Ice. Charts and load totals, so progress is not the same lime as the next action.
+    static let accent = Color(red: 0.494, green: 0.784, blue: 0.890)
+    /// Pain bands. The number and the word stay on screen with the color.
+    static let painLow = Color(red: 0.435, green: 0.796, blue: 0.592)
+    static let painWatch = Color(red: 0.941, green: 0.706, blue: 0.161)
+    static let painHigh = Color(red: 1.0, green: 0.541, blue: 0.502)
+    static let onPainLow = Color(red: 0.063, green: 0.125, blue: 0.094)
+    static let onPainWatch = Color(red: 0.165, green: 0.110, blue: 0.0)
+    static let onPainHigh = Color(red: 0.165, green: 0.047, blue: 0.047)
+    /// Rest-day bead. Neutral, so the only color on the chain is a hard day.
+    static let rest = Color(white: 0.55)
+    static let quietFill = Color.white.opacity(0.08)
+    static let quietStroke = Color.white.opacity(0.18)
+    static let cardHairline = Color.white.opacity(0.16)
 
-    /// Next action, chart line, and selected controls.
-    @MainActor static var gold: Color { palette.primary }
-    /// Second highlight. Distinct from the primary action.
-    @MainActor static var accent: Color { palette.accent }
-    /// Text on top of the primary fill.
-    @MainActor static var ink: Color { palette.onPrimary }
-    @MainActor static var canvas: Color { palette.canvas }
-    @MainActor static var surface: Color { palette.surface }
-    @MainActor static var ivory: Color { palette.text }
-    @MainActor static var quiet: Color { palette.quiet }
-    @MainActor static var rest: Color { palette.rest }
-    @MainActor static var success: Color { palette.success }
-    @MainActor static var quietFill: Color { palette.quietFill }
-    @MainActor static var quietStroke: Color { palette.quietStroke }
-    @MainActor static var cardHairline: Color { palette.cardHairline }
+    static func pain(_ score: Int) -> Color {
+        if score <= 2 { return painLow }
+        if score <= 5 { return painWatch }
+        return painHigh
+    }
 
-    @MainActor
-    static func pain(_ score: Int) -> Color { palette.pain(score) }
-
-    @MainActor
-    static func onPain(_ score: Int) -> Color { palette.onPain(score) }
+    static func onPain(_ score: Int) -> Color {
+        if score <= 2 { return onPainLow }
+        if score <= 5 { return onPainWatch }
+        return onPainHigh
+    }
 
     static func painBandTitle(_ score: Int) -> String {
-        PainBand.band(for: score).title
+        if score <= 2 { return "Low" }
+        if score <= 5 { return "Watch" }
+        return "High"
     }
 
     static func painCaption(_ score: Int) -> String {
@@ -36,28 +50,28 @@ enum AppTheme {
     }
 }
 
-/// Primary fill. The default next action.
-/// Disabled is unmistakable: dim fill, dim text.
+/// Lime fill. The default next action.
+/// Disabled is unmistakable: dim fill, dim text, no shadow of "half gold".
 struct PrimaryActionButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.headline.weight(.semibold))
-            .foregroundStyle(isEnabled ? AppTheme.ink : AppTheme.quiet)
+            .foregroundStyle(isEnabled ? AppTheme.ink : Color.white.opacity(0.35))
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
             .padding(.horizontal, 16)
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(isEnabled ? AppTheme.gold : AppTheme.quietFill)
+                    .fill(isEnabled ? AppTheme.gold : Color.white.opacity(0.06))
             )
             .opacity(configuration.isPressed ? 0.85 : 1)
             .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }
 
-/// Neutral secondary. Text on a faint fill — reads as "available,
+/// Neutral secondary. White text on a faint white fill — reads as "available,
 /// not the default", and is visibly different from disabled.
 struct QuietActionButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
@@ -66,12 +80,12 @@ struct QuietActionButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(compact ? .subheadline.weight(.semibold) : .headline.weight(.semibold))
-            .foregroundStyle(isEnabled ? AppTheme.ivory : AppTheme.quiet)
+            .foregroundStyle(isEnabled ? Color.white : Color.white.opacity(0.3))
             .padding(.vertical, compact ? 8 : 14)
             .padding(.horizontal, compact ? 12 : 16)
             .background(
                 RoundedRectangle(cornerRadius: compact ? 10 : 14, style: .continuous)
-                    .fill(isEnabled ? AppTheme.quietFill : AppTheme.quietFill.opacity(0.5))
+                    .fill(isEnabled ? AppTheme.quietFill : Color.white.opacity(0.03))
             )
             .overlay(
                 RoundedRectangle(cornerRadius: compact ? 10 : 14, style: .continuous)
@@ -82,7 +96,7 @@ struct QuietActionButtonStyle: ButtonStyle {
     }
 }
 
-/// Footer secondary. Primary label on a surface fill with a primary outline.
+/// Footer secondary. Lime label on a dark fill with a lime outline.
 /// Same size as the primary, so the two sit side by side in one row.
 struct SecondaryActionButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
@@ -90,7 +104,7 @@ struct SecondaryActionButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.headline.weight(.semibold))
-            .foregroundStyle(isEnabled ? AppTheme.gold : AppTheme.quiet)
+            .foregroundStyle(isEnabled ? AppTheme.gold : Color.white.opacity(0.35))
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
             .padding(.horizontal, 16)
@@ -100,7 +114,7 @@ struct SecondaryActionButtonStyle: ButtonStyle {
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .strokeBorder(isEnabled ? AppTheme.gold.opacity(0.55) : AppTheme.quietStroke, lineWidth: 1)
+                    .strokeBorder(isEnabled ? AppTheme.gold.opacity(0.55) : Color.white.opacity(0.08), lineWidth: 1)
             )
             .opacity(configuration.isPressed ? 0.8 : 1)
             .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
@@ -121,7 +135,7 @@ extension ButtonStyle where Self == QuietActionButtonStyle {
 }
 
 extension View {
-    /// Root-screen background: canvas behind scroll content.
+    /// Root-screen background: soft canvas behind scroll content.
     func appCanvas() -> some View {
         background(AppTheme.canvas.ignoresSafeArea())
     }
@@ -132,7 +146,7 @@ extension View {
             .background(AppTheme.canvas.ignoresSafeArea())
     }
 
-    /// Surface card with a hairline. Padding stays with the caller.
+    /// Surface card with a warm hairline. Padding stays with the caller.
     func posterCard(radius: CGFloat = 16) -> some View {
         background {
             RoundedRectangle(cornerRadius: radius, style: .continuous)

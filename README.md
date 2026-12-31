@@ -22,7 +22,7 @@ Select an iPhone simulator or device (iOS 17+), then Run (⌘R).
 
 ## Screens
 
-- **Home** — the daily quote, today’s step count from Apple Health when he allows it, **Log a session**, and Settings for the review looks
+- **Home** — the daily quote, today’s step count from Apple Health when he allows it, and **Log a session**
 - **Guided log** — isometric leg extension holds, leg extension heavy sets, and leg press. Each set has its own weight and reps or seconds. The last session for that exercise sits beside the form. Skip any exercise you did not do
 - **Log** — past sessions, each set, the total load, and a short trend. The menu on Log exports a backup, imports one, and lists backups kept on this iPhone
 - **Guide** — isometrics, heavy slow resistance, energy storage, return to sport
@@ -31,7 +31,7 @@ Working-set load adds reps × weight for each set (lb). Isometric load adds seco
 
 ## Development
 
-Stack: SwiftUI + SwiftData, iOS 17+. Four review looks live in Settings: Harbor, Court, Dusk, and Paper. Light and dark both work. Domain tests:
+Stack: SwiftUI + SwiftData, iOS 17+, dark mode only. Lime stays the next action. Charts use an ice accent. Pain scores show a number and a word. Domain tests:
 
 ```bash
 ./scripts/test-domain.sh

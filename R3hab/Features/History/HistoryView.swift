@@ -8,7 +8,6 @@ struct SessionLogView: View {
     @EnvironmentObject private var backup: SessionBackupController
     @Query(sort: \TrainingSession.date, order: .reverse) private var sessions: [TrainingSession]
 
-    @ObservedObject private var theme = ThemeStore.shared
     @State private var pendingDelete: SessionLogEntry?
     @State private var editing: TrainingSession?
 
@@ -74,6 +73,7 @@ struct SessionLogView: View {
             .fullScreenCover(item: $editing) { row in
                 GuidedSessionFlow(editing: row)
                     .modelContainer(modelContext.container)
+                    .preferredColorScheme(.dark)
             }
         }
     }
@@ -166,7 +166,7 @@ struct SessionLogView: View {
             if let summary = TrainingLoad.summary(poundReps: day.poundReps, poundSeconds: day.poundSeconds) {
                 Text(summary)
                     .font(.subheadline.weight(.semibold).monospacedDigit())
-                    .foregroundStyle(AppTheme.gold)
+                    .foregroundStyle(AppTheme.accent)
             }
         }
         .textCase(nil)
@@ -269,14 +269,14 @@ struct LoadTrendChart: View {
                     x: .value("Day", label(point.day)),
                     y: .value(unit, point.value)
                 )
-                .foregroundStyle(AppTheme.gold)
+                .foregroundStyle(AppTheme.accent)
                 .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
                 .interpolationMethod(.linear)
                 PointMark(
                     x: .value("Day", label(point.day)),
                     y: .value(unit, point.value)
                 )
-                .foregroundStyle(AppTheme.gold)
+                .foregroundStyle(AppTheme.accent)
                 .symbolSize(48)
                 .annotation(position: .top, spacing: 4) {
                     Text(TrainingLoad.formatted(point.value))
@@ -313,4 +313,5 @@ struct LoadTrendChart: View {
     SessionLogView()
         .environmentObject(SessionBackupController())
         .modelContainer(for: [DailyCheckIn.self, TrainingSession.self, AppSettings.self], inMemory: true)
+        .preferredColorScheme(.dark)
 }

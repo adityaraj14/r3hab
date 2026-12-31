@@ -2,8 +2,6 @@ import SwiftUI
 
 /// The four rehab stages, condensed from the longer phase notes.
 struct GuideView: View {
-    @ObservedObject private var theme = ThemeStore.shared
-
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -62,4 +60,5 @@ struct GuideView: View {
 
 #Preview {
     GuideView()
+        .preferredColorScheme(.dark)
 }
