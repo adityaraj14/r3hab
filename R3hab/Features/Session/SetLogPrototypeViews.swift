@@ -194,10 +194,10 @@ struct PrototypeSetCard: View {
         Button(action: action) {
             Image(systemName: systemName)
                 .font(.body.weight(.bold))
-                .foregroundStyle(ink)
-                .frame(width: 44, height: 44)
-                .background(Circle().fill(fill))
                 .scaleEffect(0.75)
+                .foregroundStyle(ink)
+                .frame(width: 33, height: 33)
+                .background(Circle().fill(fill))
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
