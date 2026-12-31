@@ -17,7 +17,6 @@ struct GuidedSessionFlow: View {
     @State private var sessionDate: Date
     @State private var saving = false
     @State private var stepsText: String
-    @AppStorage(SetLogStyle.storageKey) private var storedSetLogStyle = SetLogStyle.current.rawValue
     @State private var adjustSetID: UUID?
 
     /// Set when he opens a saved row from Log. The form then has one exercise and saves in place.
@@ -41,10 +40,10 @@ struct GuidedSessionFlow: View {
     private var isEditing: Bool { editDraft != nil }
 
     private var setLogStyle: SetLogStyle {
-        SetLogStyle.resolved(stored: storedSetLogStyle)
+        SetLogStyle.resolved()
     }
 
-    private var usesPrototype: Bool { !isEditing && setLogStyle.usesPrototype }
+    private var usesSlider: Bool { !isEditing && setLogStyle.usesSlider }
 
     private var exercises: [ExerciseEntryDraft] {
         edits ?? GuidedSessionDraft.exercises(from: sessions.map(\.snapshot))
@@ -107,10 +106,6 @@ struct GuidedSessionFlow: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("guided-exercise-title")
 
-                if !isEditing {
-                    SetLogStylePicker(style: styleBinding)
-                }
-
                 if !isEditing, let prior = PriorExerciseLookup.latest(kind: draft.kind, in: sessions.map(\.snapshot)) {
                     lastSession(prior)
                 }
@@ -122,7 +117,7 @@ struct GuidedSessionFlow: View {
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
                     ForEach(Array(draft.sets.enumerated()), id: \.element.id) { offset, set in
-                        if usesPrototype {
+                        if usesSlider {
                             prototypeSetCard(set, number: offset + 1, usesHold: draft.kind.usesHold, sets: draft.sets)
                         } else {
                             setCard(set, number: offset + 1, usesHold: draft.kind.usesHold)
@@ -284,13 +279,6 @@ struct GuidedSessionFlow: View {
         .background(AppTheme.canvas.ignoresSafeArea(edges: .bottom))
     }
 
-    private var styleBinding: Binding<SetLogStyle> {
-        Binding(
-            get: { setLogStyle },
-            set: { storedSetLogStyle = $0.rawValue }
-        )
-    }
-
     private func prototypeSetCard(
         _ set: LoggedSetDraft,
         number: Int,
@@ -303,25 +291,12 @@ struct GuidedSessionFlow: View {
             number: number,
             usesHold: usesHold,
             isCurrent: current,
-            style: setLogStyle,
-            adjustOpen: adjustSetID == set.id,
-            onDoneAsPlanned: { markDoneAsPlanned(set.id) },
-            onToggleAdjust: { toggleAdjust(set.id) },
-            onConfirmAdjust: { reps, load, hold in
+            onSave: { reps, load, hold in
                 confirmAdjust(set.id, repsDelta: reps, loadDelta: load, holdDelta: hold, usesHold: usesHold)
             },
+            onUndo: { undoSet(set.id) },
             onRemove: { removeSet(set.id) }
         )
-    }
-
-    private func markDoneAsPlanned(_ id: UUID) {
-        updateSet(id) { SetLogProgress.markDoneAsPlanned(&$0) }
-        if adjustSetID == id { adjustSetID = nil }
-    }
-
-    private func toggleAdjust(_ id: UUID) {
-        adjustSetID = adjustSetID == id ? nil : id
-        issue = nil
     }
 
     private func confirmAdjust(
@@ -340,6 +315,11 @@ struct GuidedSessionFlow: View {
                 to: &$0
             )
         }
+        adjustSetID = nil
+    }
+
+    private func undoSet(_ id: UUID) {
+        updateSet(id) { SetLogProgress.resetToTarget(&$0) }
         adjustSetID = nil
     }
 
@@ -564,7 +544,7 @@ struct GuidedSessionFlow: View {
         guard next.indices.contains(index) else { return }
         next[index].included = true
         edits = next
-        if usesPrototype, !SetLogProgress.allDone(next[index].sets) {
+        if usesSlider, !SetLogProgress.allDone(next[index].sets) {
             issue = SetLogCopy.markEachSet
             return
         }

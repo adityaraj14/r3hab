@@ -1,47 +1,33 @@
 import Foundation
 
-/// Review styles for marking a planned set done, or adjusting it from the target.
+/// Slider is the default logger. Current stays as a launch-argument fallback.
 enum SetLogStyle: String, CaseIterable, Identifiable, Sendable {
     case current
     case slider
-    case chips
-    case expand
 
     var id: String { rawValue }
 
-    var title: String {
-        switch self {
-        case .current: return "Current"
-        case .slider: return "Slider"
-        case .chips: return "Chips"
-        case .expand: return "Expand"
-        }
-    }
+    var usesSlider: Bool { self == .slider }
 
-    var usesPrototype: Bool { self != .current }
-
-    static let storageKey = "setLogPrototype"
     static let launchPrefix = "-set-log-prototype"
 
-    /// Launch argument wins, then the stored review choice, then Current.
-    static func resolved(stored: String, arguments: [String] = ProcessInfo.processInfo.arguments) -> SetLogStyle {
+    /// New logs use Slider. Pass `-set-log-prototype current` to open the old steppers.
+    static func resolved(arguments: [String] = ProcessInfo.processInfo.arguments) -> SetLogStyle {
         if let index = arguments.firstIndex(of: launchPrefix),
            arguments.indices.contains(index + 1),
            let style = SetLogStyle(rawValue: arguments[index + 1]) {
             return style
         }
-        return SetLogStyle(rawValue: stored) ?? .current
+        return .slider
     }
 }
 
 enum SetLogCopy {
-    static let styleLabel = "Set log"
     static let now = "Now"
     static let done = "Done"
-    static let doneAsPlanned = "Done as planned"
-    static let adjust = "Adjust"
-    static let confirm = "Confirm"
-    static let cancel = "Cancel"
+    static let save = "Save"
+    static let remove = "Remove"
+    static let undo = "Undo"
     static let target = "Target"
     static let youDid = "You did"
     static let repsFromTarget = "Reps from the target"
@@ -55,9 +41,6 @@ enum SetLogProgress {
     static let repsSliderLimit = 6
     static let loadSliderTicks = 4
     static let holdSliderTicks = 4
-    static let chipRepDeltas = [-2, -1, 0, 1, 2]
-    static let chipLoadDeltas = [-10.0, -5.0, 0.0, 5.0, 10.0]
-    static let chipHoldDeltas = [-10, -5, 0, 5, 10]
 
     static func currentIndex(in sets: [LoggedSetDraft]) -> Int? {
         sets.firstIndex { !$0.isDone }
@@ -78,6 +61,14 @@ enum SetLogProgress {
         set.reps = set.plannedReps
         set.holdSeconds = set.plannedHoldSeconds
         set.isDone = true
+    }
+
+    /// Restore the target and clear the done mark.
+    static func resetToTarget(_ set: inout LoggedSetDraft) {
+        set.loadLbs = set.plannedLoadLbs
+        set.reps = set.plannedReps
+        set.holdSeconds = set.plannedHoldSeconds
+        set.isDone = false
     }
 
     static func apply(
@@ -143,17 +134,5 @@ enum SetLogProgress {
         if delta == 0 { return SetLogCopy.target }
         let sign = delta > 0 ? "+" : "\u{2212}"
         return "\(sign)\(abs(delta)) s"
-    }
-
-    static func signedChip(_ delta: Int) -> String {
-        if delta == 0 { return "0" }
-        let sign = delta > 0 ? "+" : "\u{2212}"
-        return "\(sign)\(abs(delta))"
-    }
-
-    static func signedLoadChip(_ delta: Double) -> String {
-        if abs(delta) < 0.001 { return "0" }
-        let sign = delta > 0 ? "+" : "\u{2212}"
-        return "\(sign)\(LoadCopy.formatted(abs(delta)))"
     }
 }

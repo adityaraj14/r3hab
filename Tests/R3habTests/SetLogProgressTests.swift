@@ -37,13 +37,26 @@ final class SetLogProgressTests: XCTestCase {
         XCTAssertFalse(SetLogProgress.allDone([first, second]))
     }
 
-    func testLaunchArgumentSelectsTheSliderPrototype() {
+    func testSliderIsTheDefaultAndCurrentIsALaunchFallback() {
+        XCTAssertEqual(SetLogStyle.resolved(arguments: ["app"]), .slider)
         XCTAssertEqual(
-            SetLogStyle.resolved(stored: "current", arguments: ["app", "-set-log-prototype", "slider"]),
+            SetLogStyle.resolved(arguments: ["app", "-set-log-prototype", "current"]),
+            .current
+        )
+        XCTAssertEqual(
+            SetLogStyle.resolved(arguments: ["app", "-set-log-prototype", "slider"]),
             .slider
         )
-        XCTAssertEqual(SetLogStyle.resolved(stored: "chips", arguments: ["app"]), .chips)
-        XCTAssertEqual(SetLogStyle.resolved(stored: "nope", arguments: ["app"]), .current)
+    }
+
+    func testUndoRestoresTheTargetAndClearsDone() {
+        var set = LoggedSetDraft(loadLbs: 100, reps: 8, holdSeconds: 45)
+        SetLogProgress.apply(repsDelta: 2, loadDelta: 5, holdDelta: 0, usesHold: false, to: &set)
+        SetLogProgress.resetToTarget(&set)
+        XCTAssertFalse(set.isDone)
+        XCTAssertEqual(set.reps, 8)
+        XCTAssertEqual(set.loadLbs, 100)
+        XCTAssertTrue(SetLogProgress.matchesPlan(set, usesHold: false))
     }
 
     func testSavedRowsStayActualOnly() {

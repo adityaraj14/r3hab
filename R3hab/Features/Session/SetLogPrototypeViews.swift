@@ -1,50 +1,13 @@
 import SwiftUI
 
-/// Review picker and the three set-log prototypes. Current logging stays on GuidedSessionFlow.
-struct SetLogStylePicker: View {
-    @Binding var style: SetLogStyle
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(SetLogCopy.styleLabel)
-                .font(.subheadline)
-                .foregroundStyle(AppTheme.quiet)
-            HStack(spacing: 6) {
-                ForEach(SetLogStyle.allCases) { option in
-                    Button {
-                        style = option
-                    } label: {
-                        Text(option.title)
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(style == option ? AppTheme.ink : AppTheme.ivory)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 8)
-                            .background(
-                                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                    .fill(style == option ? AppTheme.gold : AppTheme.quietFill)
-                            )
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("set-log-style-\(option.rawValue)")
-                    .accessibilityAddTraits(style == option ? .isSelected : [])
-                }
-            }
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("set-log-style")
-    }
-}
-
+/// Slider logger for one planned set. Save, Remove, and Undo sit in the top right.
 struct PrototypeSetCard: View {
     let set: LoggedSetDraft
     let number: Int
     let usesHold: Bool
     let isCurrent: Bool
-    let style: SetLogStyle
-    let adjustOpen: Bool
-    let onDoneAsPlanned: () -> Void
-    let onToggleAdjust: () -> Void
-    let onConfirmAdjust: (Int, Double, Int) -> Void
+    let onSave: (Int, Double, Int) -> Void
+    let onUndo: () -> Void
     let onRemove: () -> Void
 
     @State private var repsDelta = 0
@@ -55,11 +18,9 @@ struct PrototypeSetCard: View {
         VStack(alignment: .leading, spacing: 12) {
             header
             planLines
-            if set.isDone || isCurrent {
-                actionRow
-            }
-            if adjustOpen {
-                adjustPanel
+            if showsSliders {
+                sliderPanel
+                previewLine
             }
         }
         .padding(14)
@@ -68,45 +29,72 @@ struct PrototypeSetCard: View {
                 .fill(AppTheme.surface)
                 .overlay {
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .strokeBorder(borderColor, lineWidth: isCurrent ? 2 : 1)
+                        .strokeBorder(isCurrent ? AppTheme.gold : AppTheme.cardHairline, lineWidth: isCurrent ? 2 : 1)
                 }
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("guided-set-\(number - 1)")
-        .onChange(of: adjustOpen) { _, open in
-            if open { resetDeltas() }
+        .onAppear { resetDeltasFromSet() }
+        .onChange(of: set) { _, _ in
+            if !showsSliders { resetDeltasFromSet() }
         }
-        .onAppear {
-            if adjustOpen { resetDeltas() }
-        }
-    }
-
-    private var borderColor: Color {
-        if isCurrent { return AppTheme.gold }
-        return AppTheme.cardHairline
     }
 
     private var header: some View {
-        HStack {
+        HStack(spacing: 8) {
             Text(headerTitle)
                 .font(.headline)
                 .foregroundStyle(AppTheme.ivory)
-            Spacer()
+            Spacer(minLength: 8)
             if set.isDone {
                 Text(SetLogCopy.done)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(AppTheme.gold)
             }
-            Button("Remove", action: onRemove)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(AppTheme.gold)
-                .accessibilityIdentifier("guided-set-\(number - 1)-remove")
+            iconGroup
         }
     }
 
     private var headerTitle: String {
         if isCurrent { return "\(SetLogCopy.now) · Set \(number)" }
         return "Set \(number)"
+    }
+
+    private var iconGroup: some View {
+        HStack(spacing: 4) {
+            if showsSave {
+                iconButton(
+                    systemName: "checkmark",
+                    label: SetLogCopy.save,
+                    identifier: "guided-set-\(number - 1)-save",
+                    fill: AppTheme.gold,
+                    ink: AppTheme.ink
+                ) {
+                    onSave(repsDelta, loadDelta, holdDelta)
+                }
+            }
+            iconButton(
+                systemName: "trash",
+                label: SetLogCopy.remove,
+                identifier: "guided-set-\(number - 1)-remove",
+                fill: AppTheme.quietFill,
+                ink: AppTheme.ivory
+            ) {
+                onRemove()
+            }
+            if showsUndo {
+                iconButton(
+                    systemName: "arrow.uturn.backward",
+                    label: SetLogCopy.undo,
+                    identifier: "guided-set-\(number - 1)-undo",
+                    fill: AppTheme.quietFill,
+                    ink: AppTheme.ivory
+                ) {
+                    resetDeltasToTarget()
+                    onUndo()
+                }
+            }
+        }
     }
 
     private var planLines: some View {
@@ -119,51 +107,11 @@ struct PrototypeSetCard: View {
                     .font(.body.monospacedDigit())
                     .foregroundStyle(AppTheme.ivory)
             } else if isCurrent {
-                Text(SetLogProgress.actualLine(set, usesHold: usesHold))
+                Text(SetLogProgress.actualLine(previewSet, usesHold: usesHold))
                     .font(.title.weight(.semibold).monospacedDigit())
                     .foregroundStyle(AppTheme.ivory)
             }
         }
-    }
-
-    private var actionRow: some View {
-        VStack(spacing: 8) {
-            if !set.isDone {
-                Button(SetLogCopy.doneAsPlanned, action: onDoneAsPlanned)
-                    .buttonStyle(.secondaryAction)
-                    .accessibilityIdentifier("guided-set-\(number - 1)-done")
-            }
-            Button(SetLogCopy.adjust, action: onToggleAdjust)
-                .buttonStyle(.secondaryAction)
-                .accessibilityIdentifier("guided-set-\(number - 1)-adjust")
-        }
-    }
-
-    @ViewBuilder
-    private var adjustPanel: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            switch style {
-            case .slider:
-                sliderPanel
-            case .chips:
-                chipsPanel
-            case .expand, .current:
-                expandPanel
-            }
-            previewLine
-            HStack(spacing: 10) {
-                Button(SetLogCopy.cancel, action: onToggleAdjust)
-                    .buttonStyle(.quietAction)
-                    .accessibilityIdentifier("guided-set-\(number - 1)-cancel")
-                Button(SetLogCopy.confirm) {
-                    onConfirmAdjust(repsDelta, loadDelta, holdDelta)
-                }
-                .buttonStyle(.primaryAction)
-                .accessibilityIdentifier("guided-set-\(number - 1)-confirm")
-            }
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("guided-set-\(number - 1)-adjust-panel")
     }
 
     private var sliderPanel: some View {
@@ -174,7 +122,6 @@ struct PrototypeSetCard: View {
                     label: SetLogProgress.holdDeltaLabel(holdDelta),
                     value: holdBinding,
                     range: Double(-SetLogProgress.holdSliderTicks)...Double(SetLogProgress.holdSliderTicks),
-                    step: 1,
                     identifier: "guided-adjust-seconds"
                 )
             } else {
@@ -183,7 +130,6 @@ struct PrototypeSetCard: View {
                     label: SetLogProgress.repsDeltaLabel(repsDelta),
                     value: repsBinding,
                     range: Double(-SetLogProgress.repsSliderLimit)...Double(SetLogProgress.repsSliderLimit),
-                    step: 1,
                     identifier: "guided-adjust-reps"
                 )
             }
@@ -192,64 +138,15 @@ struct PrototypeSetCard: View {
                 label: SetLogProgress.loadDeltaLabel(loadDelta),
                 value: loadTickBinding,
                 range: Double(-SetLogProgress.loadSliderTicks)...Double(SetLogProgress.loadSliderTicks),
-                step: 1,
                 identifier: "guided-adjust-load"
             )
         }
-    }
-
-    private var chipsPanel: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            if usesHold {
-                chipRow(
-                    title: SetLogCopy.secondsFromTarget,
-                    values: SetLogProgress.chipHoldDeltas,
-                    selected: holdDelta,
-                    identifier: "guided-chip-seconds"
-                ) { holdDelta = $0 }
-            } else {
-                chipRow(
-                    title: SetLogCopy.repsFromTarget,
-                    values: SetLogProgress.chipRepDeltas,
-                    selected: repsDelta,
-                    identifier: "guided-chip-reps"
-                ) { repsDelta = $0 }
-            }
-            chipRow(
-                title: SetLogCopy.weightFromTarget,
-                values: SetLogProgress.chipLoadDeltas.map { Int($0) },
-                selected: Int(loadDelta),
-                identifier: "guided-chip-load"
-            ) { loadDelta = Double($0) }
-        }
-    }
-
-    private var expandPanel: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            if usesHold {
-                stepperRow(
-                    title: SetLogCopy.secondsFromTarget,
-                    label: SetLogProgress.holdDeltaLabel(holdDelta),
-                    identifier: "guided-expand-seconds"
-                ) { holdDelta = clampHoldDelta(holdDelta + ($0 * 5)) }
-            } else {
-                stepperRow(
-                    title: SetLogCopy.repsFromTarget,
-                    label: SetLogProgress.repsDeltaLabel(repsDelta),
-                    identifier: "guided-expand-reps"
-                ) { repsDelta = clampRepDelta(repsDelta + $0) }
-            }
-            stepperRow(
-                title: SetLogCopy.weightFromTarget,
-                label: SetLogProgress.loadDeltaLabel(loadDelta),
-                identifier: "guided-expand-load"
-            ) { loadDelta = clampLoadDelta(loadDelta + Double($0) * ExerciseEntry.loadStep) }
-        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("guided-set-\(number - 1)-adjust-panel")
     }
 
     private var previewLine: some View {
-        let preview = previewSet
-        return Text("\(SetLogCopy.youDid) \(SetLogProgress.actualLine(preview, usesHold: usesHold))")
+        Text("\(SetLogCopy.youDid) \(SetLogProgress.actualLine(previewSet, usesHold: usesHold))")
             .font(.body.weight(.semibold).monospacedDigit())
             .foregroundStyle(AppTheme.ivory)
     }
@@ -263,7 +160,47 @@ struct PrototypeSetCard: View {
             usesHold: usesHold,
             to: &next
         )
+        next.isDone = set.isDone
         return next
+    }
+
+    /// Current unfinished sets keep the sliders open. Save writes the values.
+    private var showsSliders: Bool { isCurrent && !set.isDone }
+
+    /// Save marks the current set done, as planned or after a slider change.
+    private var showsSave: Bool { isCurrent && !set.isDone }
+
+    /// Undo clears a done mark, or puts open sliders back on the target.
+    private var showsUndo: Bool {
+        if set.isDone { return true }
+        return showsSliders && hasOpenDelta
+    }
+
+    private var hasOpenDelta: Bool {
+        if usesHold {
+            return holdDelta != 0 || abs(loadDelta) >= 0.001
+        }
+        return repsDelta != 0 || abs(loadDelta) >= 0.001
+    }
+
+    private func iconButton(
+        systemName: String,
+        label: String,
+        identifier: String,
+        fill: Color,
+        ink: Color,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Image(systemName: systemName)
+                .font(.body.weight(.bold))
+                .foregroundStyle(ink)
+                .frame(width: 44, height: 44)
+                .background(Circle().fill(fill))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+        .accessibilityIdentifier(identifier)
     }
 
     private func sliderRow(
@@ -271,7 +208,6 @@ struct PrototypeSetCard: View {
         label: String,
         value: Binding<Double>,
         range: ClosedRange<Double>,
-        step: Double,
         identifier: String
     ) -> some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -284,82 +220,10 @@ struct PrototypeSetCard: View {
                     .font(.subheadline.weight(.semibold).monospacedDigit())
                     .foregroundStyle(AppTheme.ivory)
             }
-            Slider(value: value, in: range, step: step)
+            Slider(value: value, in: range, step: 1)
                 .tint(AppTheme.gold)
                 .accessibilityIdentifier(identifier)
         }
-    }
-
-    private func chipRow(
-        title: String,
-        values: [Int],
-        selected: Int,
-        identifier: String,
-        pick: @escaping (Int) -> Void
-    ) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title)
-                .font(.subheadline)
-                .foregroundStyle(AppTheme.quiet)
-            HStack(spacing: 6) {
-                ForEach(values, id: \.self) { value in
-                    Button {
-                        pick(value)
-                    } label: {
-                        Text(SetLogProgress.signedChip(value))
-                            .font(.headline.monospacedDigit())
-                            .foregroundStyle(selected == value ? AppTheme.ink : AppTheme.ivory)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 10)
-                            .background(
-                                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                    .fill(selected == value ? AppTheme.gold : AppTheme.quietFill)
-                            )
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("\(identifier)-\(value)")
-                }
-            }
-        }
-    }
-
-    private func stepperRow(
-        title: String,
-        label: String,
-        identifier: String,
-        step: @escaping (Int) -> Void
-    ) -> some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.subheadline)
-                    .foregroundStyle(AppTheme.quiet)
-                Text(label)
-                    .font(.title3.weight(.semibold).monospacedDigit())
-                    .foregroundStyle(AppTheme.ivory)
-            }
-            Spacer()
-            Button { step(-1) } label: {
-                Image(systemName: "minus")
-                    .font(.title3.weight(.bold))
-                    .foregroundStyle(AppTheme.ink)
-                    .frame(width: 48, height: 48)
-                    .background(Circle().fill(AppTheme.gold))
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("\(identifier)-minus")
-            Button { step(1) } label: {
-                Image(systemName: "plus")
-                    .font(.title3.weight(.bold))
-                    .foregroundStyle(AppTheme.ink)
-                    .frame(width: 48, height: 48)
-                    .background(Circle().fill(AppTheme.gold))
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("\(identifier)-plus")
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier(identifier)
     }
 
     private var repsBinding: Binding<Double> {
@@ -383,21 +247,15 @@ struct PrototypeSetCard: View {
         )
     }
 
-    private func resetDeltas() {
+    private func resetDeltasFromSet() {
         repsDelta = set.reps - set.plannedReps
         loadDelta = set.loadLbs - set.plannedLoadLbs
         holdDelta = set.holdSeconds - set.plannedHoldSeconds
     }
 
-    private func clampRepDelta(_ delta: Int) -> Int {
-        SetLogProgress.clampedReps(set.plannedReps + delta) - set.plannedReps
-    }
-
-    private func clampLoadDelta(_ delta: Double) -> Double {
-        SetLogProgress.clampedLoad(set.plannedLoadLbs + delta) - set.plannedLoadLbs
-    }
-
-    private func clampHoldDelta(_ delta: Int) -> Int {
-        SetLogProgress.clampedHold(set.plannedHoldSeconds + delta) - set.plannedHoldSeconds
+    private func resetDeltasToTarget() {
+        repsDelta = 0
+        loadDelta = 0
+        holdDelta = 0
     }
 }

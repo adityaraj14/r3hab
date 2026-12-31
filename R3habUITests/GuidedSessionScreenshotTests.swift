@@ -23,7 +23,7 @@ final class GuidedSessionScreenshotTests: XCTestCase {
             app.buttons["guided-set-1-remove"].tap()
         }
 
-        app.buttons["guided-set-0-load-plus"].tap()
+        app.buttons["guided-set-0-save"].tap()
         app.buttons["guided-pain-2"].tap()
         app.buttons["guided-next"].tap()
 
@@ -80,7 +80,7 @@ final class BackdatedSessionShots: XCTestCase {
         if !app.buttons["guided-set-0-remove"].exists {
             app.buttons["guided-add-set"].tap()
         }
-        app.buttons["guided-set-0-load-plus"].tap()
+        app.buttons["guided-set-0-save"].tap()
         app.buttons["guided-pain-1"].tap()
         app.buttons["guided-next"].tap()
 
@@ -163,6 +163,7 @@ final class StepCountShots: XCTestCase {
         if !app.buttons["guided-set-0-remove"].exists {
             app.buttons["guided-add-set"].tap()
         }
+        app.buttons["guided-set-0-save"].tap()
         app.buttons["guided-pain-2"].tap()
         app.buttons["guided-next"].tap()
 
