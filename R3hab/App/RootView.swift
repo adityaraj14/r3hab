@@ -7,11 +7,23 @@ import UIKit
 struct RootView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.colorScheme) private var colorScheme
+    @ObservedObject private var theme = ThemeStore.shared
 
     var body: some View {
         RootTabs()
+            .preferredColorScheme(theme.preferredColorScheme)
+            .onAppear {
+                theme.systemIsDark = colorScheme == .dark
+            }
+            .onChange(of: colorScheme) { _, scheme in
+                theme.systemIsDark = scheme == .dark
+            }
             .onChange(of: scenePhase) { _, phase in
                 handleScenePhase(phase)
+            }
+            .task {
+                ReviewLogSeed.seedIfRequested(context: modelContext)
             }
     }
 
@@ -42,6 +54,7 @@ struct RootView: View {
 
 private struct RootTabs: View {
     @Environment(\.modelContext) private var modelContext
+    @ObservedObject private var theme = ThemeStore.shared
     @StateObject private var backup = SessionBackupController()
     @State private var tab = 0
 
@@ -58,7 +71,6 @@ private struct RootTabs: View {
                 .tag(2)
         }
         .tint(AppTheme.gold)
-        .preferredColorScheme(.dark)
         .environmentObject(backup)
         .onOpenURL { url in
             backup.openFile(url)
@@ -76,7 +88,6 @@ private struct RootTabs: View {
                 BackupListView()
             }
             .environmentObject(backup)
-            .preferredColorScheme(.dark)
         }
         .task {
             if let settings = try? AppBootstrap.ensureSettings(context: modelContext) {
@@ -113,5 +124,4 @@ private final class BackgroundTaskBox {
 #Preview {
     RootView()
         .modelContainer(for: [DailyCheckIn.self, TrainingSession.self, AppSettings.self], inMemory: true)
-        .preferredColorScheme(.dark)
 }

@@ -8,8 +8,10 @@ import SwiftUI
 struct HomeView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
+    @ObservedObject private var theme = ThemeStore.shared
     @StateObject private var steps = TodayStepsReader()
     @State private var showLogger = false
+    @State private var showSettings = false
     @State private var refreshingSteps = false
 
     private var quote: MotivationalQuote {
@@ -19,7 +21,7 @@ struct HomeView: View {
     var body: some View {
         VStack(spacing: 20) {
             quoteCard
-                .padding(.top, 12)
+                .padding(.top, 36)
 
             stepsCard
 
@@ -45,6 +47,18 @@ struct HomeView: View {
         .padding(.bottom, 16)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .appCanvas()
+        .overlay(alignment: .topTrailing) {
+            Button {
+                showSettings = true
+            } label: {
+                Image(systemName: "gearshape")
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(AppTheme.quiet)
+                    .padding(12)
+            }
+            .accessibilityLabel("Settings")
+            .accessibilityIdentifier("home-settings")
+        }
         .task {
             #if DEBUG
             await HealthKitStepSeed.seedIfRequested()
@@ -58,7 +72,9 @@ struct HomeView: View {
         .fullScreenCover(isPresented: $showLogger) {
             GuidedSessionFlow()
                 .modelContainer(modelContext.container)
-                .preferredColorScheme(.dark)
+        }
+        .sheet(isPresented: $showSettings) {
+            SettingsView()
         }
     }
 
@@ -195,5 +211,4 @@ struct HomeView: View {
 #Preview {
     HomeView()
         .modelContainer(for: [DailyCheckIn.self, TrainingSession.self, AppSettings.self], inMemory: true)
-        .preferredColorScheme(.dark)
 }

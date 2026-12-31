@@ -7,6 +7,7 @@ import SwiftUI
 struct GuidedSessionFlow: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
+    @ObservedObject private var theme = ThemeStore.shared
     @Query(sort: \TrainingSession.createdAt, order: .reverse) private var sessions: [TrainingSession]
     @Query private var settingsList: [AppSettings]
 
@@ -80,7 +81,6 @@ struct GuidedSessionFlow: View {
             refreshEditSteps(for: newDate)
         }
         .accessibilityIdentifier("guided-session-screen")
-        .preferredColorScheme(.dark)
     }
 
     private var exerciseStep: some View {
@@ -160,7 +160,7 @@ struct GuidedSessionFlow: View {
                                     .foregroundStyle(AppTheme.quiet)
                             }
                             HStack {
-                                Text("Pain \(log.painDuring)")
+                                Text(AppTheme.painCaption(log.painDuring))
                                 Spacer()
                                 if let total = TrainingLoad.summary(
                                     poundReps: lines.reduce(0) { $0 + $1.poundReps },
@@ -171,7 +171,7 @@ struct GuidedSessionFlow: View {
                                 }
                             }
                             .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(AppTheme.gold)
+                            .foregroundStyle(AppTheme.pain(log.painDuring))
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(16)
@@ -181,7 +181,7 @@ struct GuidedSessionFlow: View {
                 if let saveError {
                     Text(saveError)
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(AppTheme.gold)
+                        .foregroundStyle(AppTheme.accent)
                 }
             }
             .padding(24)
@@ -231,7 +231,7 @@ struct GuidedSessionFlow: View {
             if let issue, !onReview {
                 Text(issue)
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(AppTheme.gold)
+                    .foregroundStyle(AppTheme.accent)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("guided-issue")
             }
@@ -378,18 +378,33 @@ struct GuidedSessionFlow: View {
                     } label: {
                         Text("\(score)")
                             .font(.headline.monospacedDigit())
-                            .foregroundStyle(selected == score ? AppTheme.ink : AppTheme.ivory)
+                            .foregroundStyle(selected == score ? AppTheme.onPain(score) : AppTheme.pain(score))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 12)
                             .background(
                                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                    .fill(selected == score ? AppTheme.gold : AppTheme.quietFill)
+                                    .fill(selected == score ? AppTheme.pain(score) : AppTheme.quietFill)
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    .strokeBorder(AppTheme.pain(score), lineWidth: selected == score ? 0 : 1.5)
                             )
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Pain \(score)")
+                    .accessibilityLabel(AppTheme.painCaption(score))
                     .accessibilityIdentifier("guided-pain-\(score)")
+                    .accessibilityAddTraits(selected == score ? .isSelected : [])
                 }
+            }
+            if let selected {
+                Text(AppTheme.painCaption(selected))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(AppTheme.pain(selected))
+                    .accessibilityIdentifier("guided-pain-caption")
+            } else {
+                Text("Low is 0 to 2. Watch is 3 to 5. High is 6 to 10.")
+                    .font(.footnote)
+                    .foregroundStyle(AppTheme.quiet)
             }
         }
     }
