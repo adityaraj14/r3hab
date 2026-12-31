@@ -60,6 +60,7 @@ let package = Package(
                 "Domain/SessionStepRefresh.swift",
                 "Domain/IncompleteRecords.swift",
                 "Domain/TrainingLoad.swift",
+                "Domain/SetLogProgress.swift",
                 "Domain/RehabGuide.swift"
             ] + persistenceSources
         ),
@@ -91,7 +92,8 @@ let package = Package(
                 "SessionStepRefreshTests.swift",
                 "IncompleteRecordsTests.swift",
                 "MorningPainTests.swift",
-                "TrainingLoadTests.swift"
+                "TrainingLoadTests.swift",
+                "SetLogProgressTests.swift"
             ] + roundTripTests
         )
     ]

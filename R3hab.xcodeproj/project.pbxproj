@@ -54,6 +54,9 @@
 		B1C2D3E4F5A64789A0B1C2D3 /* TrainingLoad.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingLoad.swift; sourceTree = "<group>"; };
 		B1C2D3E4F5A64789A0B1C2D5 /* RehabGuide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RehabGuide.swift; sourceTree = "<group>"; };
 		B1C2D3E4F5A64789A0B1C2D7 /* GuidedSessionFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuidedSessionFlow.swift; sourceTree = "<group>"; };
+		A21E0001A2B3C4D5E6F70001 /* SetLogProgress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetLogProgress.swift; sourceTree = "<group>"; };
+		A21E0001A2B3C4D5E6F70003 /* SetLogPrototypeViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetLogPrototypeViews.swift; sourceTree = "<group>"; };
+		A21E0001A2B3C4D5E6F70005 /* SetPlanSeed.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetPlanSeed.swift; sourceTree = "<group>"; };
 		0B121FF0B2974BD1A2491DB9 /* LogStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogStore.swift; sourceTree = "<group>"; };
 		9062AC785E8D4376A9F2A1F7 /* Haptics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Haptics.swift; sourceTree = "<group>"; };
 		9FFF03AC22D349CC85AD4F0E /* NotificationScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationScheduler.swift; sourceTree = "<group>"; };
@@ -115,6 +118,9 @@
 		B1C2D3E4F5A64789A0B1C2D4 /* TrainingLoad.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C2D3E4F5A64789A0B1C2D3 /* TrainingLoad.swift */; };
 		B1C2D3E4F5A64789A0B1C2D6 /* RehabGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C2D3E4F5A64789A0B1C2D5 /* RehabGuide.swift */; };
 		B1C2D3E4F5A64789A0B1C2D8 /* GuidedSessionFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C2D3E4F5A64789A0B1C2D7 /* GuidedSessionFlow.swift */; };
+		A21E0001A2B3C4D5E6F70002 /* SetLogProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21E0001A2B3C4D5E6F70001 /* SetLogProgress.swift */; };
+		A21E0001A2B3C4D5E6F70004 /* SetLogPrototypeViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21E0001A2B3C4D5E6F70003 /* SetLogPrototypeViews.swift */; };
+		A21E0001A2B3C4D5E6F70006 /* SetPlanSeed.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21E0001A2B3C4D5E6F70005 /* SetPlanSeed.swift */; };
 		D8045F2CA19D4CB3853B940F /* LogStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B121FF0B2974BD1A2491DB9 /* LogStore.swift */; };
 		C5E3FAEB23C2474E87A129DF /* Haptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9062AC785E8D4376A9F2A1F7 /* Haptics.swift */; };
 		A11D0001A2B3C4D5E6F71002 /* DogfoodTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11D0001A2B3C4D5E6F71001 /* DogfoodTests.swift */; };
@@ -144,6 +150,7 @@
 			children = (
 				221B4266A75B41A3BCBE40BB /* SessionPresets.swift */,
 				B1C2D3E4F5A64789A0B1C2D7 /* GuidedSessionFlow.swift */,
+				A21E0001A2B3C4D5E6F70003 /* SetLogPrototypeViews.swift */,
 				F4A10001A2B3C4D5E6F7000F /* Prototypes */,
 			);
 			path = Session;
@@ -203,6 +210,7 @@
 				A11E0001A2B3C4D5E6F70053 /* BackupRestore.swift */,
 				ED9AA8F2B526430384E46937 /* ExportImport.swift */,
 				4670AE5C99794407900C0055 /* ModelMapping.swift */,
+				A21E0001A2B3C4D5E6F70005 /* SetPlanSeed.swift */,
 				E5F7A9B1C3D46E8FA0B2C3D4 /* DailyCheckInStore.swift */,
 			);
 			path = Data;
@@ -220,6 +228,7 @@
 				F1B0AF819C7A4F219B5816E9 /* PhaseGuideCopy.swift */,
 				A4B8C0D2E1F34567A89B0C1D /* BrandCopy.swift */,
 				B1C2D3E4F5A64789A0B1C2D3 /* TrainingLoad.swift */,
+				A21E0001A2B3C4D5E6F70001 /* SetLogProgress.swift */,
 				B1C2D3E4F5A64789A0B1C2D5 /* RehabGuide.swift */,
 				33852A11DB0D407691655972 /* SessionSpacing.swift */,
 				C0D1E2F3A4B5467788990011 /* WorkoutStreak.swift */,
@@ -371,6 +380,9 @@
 				B1C2D3E4F5A64789A0B1C2D4 /* TrainingLoad.swift in Sources */,
 				B1C2D3E4F5A64789A0B1C2D6 /* RehabGuide.swift in Sources */,
 				B1C2D3E4F5A64789A0B1C2D8 /* GuidedSessionFlow.swift in Sources */,
+				A21E0001A2B3C4D5E6F70002 /* SetLogProgress.swift in Sources */,
+				A21E0001A2B3C4D5E6F70004 /* SetLogPrototypeViews.swift in Sources */,
+				A21E0001A2B3C4D5E6F70006 /* SetPlanSeed.swift in Sources */,
 				D8045F2CA19D4CB3853B940F /* LogStore.swift in Sources */,
 				C5E3FAEB23C2474E87A129DF /* Haptics.swift in Sources */,
 				DDFC919BBA2B4E7EB2774230 /* NotificationScheduler.swift in Sources */,
