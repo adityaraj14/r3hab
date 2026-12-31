@@ -17,6 +17,8 @@ struct GuidedSessionFlow: View {
     @State private var sessionDate: Date
     @State private var saving = false
     @State private var stepsText: String
+    @AppStorage(SetLogStyle.storageKey) private var storedSetLogStyle = SetLogStyle.current.rawValue
+    @State private var adjustSetID: UUID?
 
     /// Set when he opens a saved row from Log. The form then has one exercise and saves in place.
     private let editing: TrainingSession?
@@ -37,6 +39,12 @@ struct GuidedSessionFlow: View {
     }
 
     private var isEditing: Bool { editDraft != nil }
+
+    private var setLogStyle: SetLogStyle {
+        SetLogStyle.resolved(stored: storedSetLogStyle)
+    }
+
+    private var usesPrototype: Bool { !isEditing && setLogStyle.usesPrototype }
 
     private var exercises: [ExerciseEntryDraft] {
         edits ?? GuidedSessionDraft.exercises(from: sessions.map(\.snapshot))
@@ -99,6 +107,10 @@ struct GuidedSessionFlow: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("guided-exercise-title")
 
+                if !isEditing {
+                    SetLogStylePicker(style: styleBinding)
+                }
+
                 if !isEditing, let prior = PriorExerciseLookup.latest(kind: draft.kind, in: sessions.map(\.snapshot)) {
                     lastSession(prior)
                 }
@@ -110,7 +122,11 @@ struct GuidedSessionFlow: View {
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
                     ForEach(Array(draft.sets.enumerated()), id: \.element.id) { offset, set in
-                        setCard(set, number: offset + 1, usesHold: draft.kind.usesHold)
+                        if usesPrototype {
+                            prototypeSetCard(set, number: offset + 1, usesHold: draft.kind.usesHold, sets: draft.sets)
+                        } else {
+                            setCard(set, number: offset + 1, usesHold: draft.kind.usesHold)
+                        }
                     }
                 }
 
@@ -266,6 +282,65 @@ struct GuidedSessionFlow: View {
         .padding(.top, 12)
         .padding(.bottom, 10)
         .background(AppTheme.canvas.ignoresSafeArea(edges: .bottom))
+    }
+
+    private var styleBinding: Binding<SetLogStyle> {
+        Binding(
+            get: { setLogStyle },
+            set: { storedSetLogStyle = $0.rawValue }
+        )
+    }
+
+    private func prototypeSetCard(
+        _ set: LoggedSetDraft,
+        number: Int,
+        usesHold: Bool,
+        sets: [LoggedSetDraft]
+    ) -> some View {
+        let current = SetLogProgress.currentIndex(in: sets) == number - 1
+        return PrototypeSetCard(
+            set: set,
+            number: number,
+            usesHold: usesHold,
+            isCurrent: current,
+            style: setLogStyle,
+            adjustOpen: adjustSetID == set.id,
+            onDoneAsPlanned: { markDoneAsPlanned(set.id) },
+            onToggleAdjust: { toggleAdjust(set.id) },
+            onConfirmAdjust: { reps, load, hold in
+                confirmAdjust(set.id, repsDelta: reps, loadDelta: load, holdDelta: hold, usesHold: usesHold)
+            },
+            onRemove: { removeSet(set.id) }
+        )
+    }
+
+    private func markDoneAsPlanned(_ id: UUID) {
+        updateSet(id) { SetLogProgress.markDoneAsPlanned(&$0) }
+        if adjustSetID == id { adjustSetID = nil }
+    }
+
+    private func toggleAdjust(_ id: UUID) {
+        adjustSetID = adjustSetID == id ? nil : id
+        issue = nil
+    }
+
+    private func confirmAdjust(
+        _ id: UUID,
+        repsDelta: Int,
+        loadDelta: Double,
+        holdDelta: Int,
+        usesHold: Bool
+    ) {
+        updateSet(id) {
+            SetLogProgress.apply(
+                repsDelta: repsDelta,
+                loadDelta: loadDelta,
+                holdDelta: holdDelta,
+                usesHold: usesHold,
+                to: &$0
+            )
+        }
+        adjustSetID = nil
     }
 
     private func lastSession(_ prior: PriorExercise) -> some View {
@@ -469,6 +544,7 @@ struct GuidedSessionFlow: View {
         ExerciseEntry.removeSet(id, from: &next[index])
         next[index].included = true
         edits = next
+        if adjustSetID == id { adjustSetID = nil }
         issue = nil
         Haptics.tick()
     }
@@ -479,6 +555,7 @@ struct GuidedSessionFlow: View {
         next[index].included = false
         edits = next
         issue = nil
+        adjustSetID = nil
         index += 1
     }
 
@@ -487,11 +564,16 @@ struct GuidedSessionFlow: View {
         guard next.indices.contains(index) else { return }
         next[index].included = true
         edits = next
+        if usesPrototype, !SetLogProgress.allDone(next[index].sets) {
+            issue = SetLogCopy.markEachSet
+            return
+        }
         if let message = ExerciseEntry.issue(for: next[index]) {
             issue = message
             return
         }
         issue = nil
+        adjustSetID = nil
         index += 1
     }
 

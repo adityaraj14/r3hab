@@ -240,17 +240,33 @@ enum TrainingLoad {
 }
 
 /// One set on the guided form. Weight is its own. Holds use seconds; working sets use reps.
+/// Planned values stay on the draft only. Save still writes the actual load, reps, and seconds.
 struct LoggedSetDraft: Equatable, Sendable, Identifiable {
     var id: UUID
     var loadLbs: Double
     var reps: Int
     var holdSeconds: Int
+    var plannedLoadLbs: Double
+    var plannedReps: Int
+    var plannedHoldSeconds: Int
+    /// True after he marks the set done on a prototype logger. Not stored.
+    var isDone: Bool
 
-    init(id: UUID = UUID(), loadLbs: Double, reps: Int, holdSeconds: Int) {
+    init(
+        id: UUID = UUID(),
+        loadLbs: Double,
+        reps: Int,
+        holdSeconds: Int,
+        isDone: Bool = false
+    ) {
         self.id = id
         self.loadLbs = loadLbs
         self.reps = reps
         self.holdSeconds = holdSeconds
+        self.plannedLoadLbs = loadLbs
+        self.plannedReps = reps
+        self.plannedHoldSeconds = holdSeconds
+        self.isDone = isDone
     }
 }
 

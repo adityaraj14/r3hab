@@ -95,6 +95,9 @@ private struct RootTabs: View {
                 }
             }
             NotificationScheduler.cancelAll()
+            #if DEBUG
+            SetPlanSeed.seedIfRequested(context: modelContext)
+            #endif
         }
     }
 }
