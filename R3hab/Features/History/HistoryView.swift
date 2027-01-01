@@ -166,7 +166,7 @@ struct SessionLogView: View {
             if let summary = TrainingLoad.summary(poundReps: day.poundReps, poundSeconds: day.poundSeconds) {
                 Text(summary)
                     .font(.subheadline.weight(.semibold).monospacedDigit())
-                    .foregroundStyle(AppTheme.gold)
+                    .foregroundStyle(AppTheme.accent)
             }
         }
         .textCase(nil)
@@ -191,8 +191,8 @@ struct SessionLogView: View {
             }
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 if !entry.pain.isEmpty {
-                    Text(entry.pain)
-                        .foregroundStyle(AppTheme.quiet)
+                    Text(painLine(entry.pain))
+                        .foregroundStyle(painColor(entry.pain))
                 }
                 Spacer(minLength: 0)
                 if let load = TrainingLoad.summary(poundReps: entry.poundReps, poundSeconds: entry.poundSeconds) {
@@ -208,6 +208,23 @@ struct SessionLogView: View {
         .accessibilityAddTraits(SessionEdit.isEditable(entry.kind) ? .isButton : [])
         .accessibilityHint(SessionEdit.isEditable(entry.kind) ? "Opens the entry to change it" : "")
         .accessibilityIdentifier("session-log-entry")
+    }
+
+    /// Keep the stored "Pain N" text, and add the band word so color is not the only cue.
+    private func painLine(_ stored: String) -> String {
+        guard let score = painScore(stored) else { return stored }
+        return AppTheme.painCaption(score)
+    }
+
+    private func painColor(_ stored: String) -> Color {
+        guard let score = painScore(stored) else { return AppTheme.quiet }
+        return AppTheme.pain(score)
+    }
+
+    private func painScore(_ stored: String) -> Int? {
+        let digits = stored.filter(\.isNumber)
+        guard let score = Int(digits), PainScore.isLogged(score) else { return nil }
+        return score
     }
 
     private func dayTitle(_ day: Date) -> String {
@@ -252,14 +269,14 @@ struct LoadTrendChart: View {
                     x: .value("Day", label(point.day)),
                     y: .value(unit, point.value)
                 )
-                .foregroundStyle(AppTheme.gold)
+                .foregroundStyle(AppTheme.accent)
                 .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
                 .interpolationMethod(.linear)
                 PointMark(
                     x: .value("Day", label(point.day)),
                     y: .value(unit, point.value)
                 )
-                .foregroundStyle(AppTheme.gold)
+                .foregroundStyle(AppTheme.accent)
                 .symbolSize(48)
                 .annotation(position: .top, spacing: 4) {
                     Text(TrainingLoad.formatted(point.value))

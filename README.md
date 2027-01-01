@@ -31,7 +31,7 @@ Working-set load adds reps × weight for each set (lb). Isometric load adds seco
 
 ## Development
 
-Stack: SwiftUI + SwiftData, iOS 17+, dark mode only. Domain tests:
+Stack: SwiftUI + SwiftData, iOS 17+, dark mode only. Lime stays the next action. Charts use an ice accent. Pain scores show a number and a word. Domain tests:
 
 ```bash
 ./scripts/test-domain.sh

@@ -8,15 +8,46 @@ enum AppTheme {
     /// Text on top of the lime fill.
     static let ink = Color(white: 0.05)
     static let canvas = Color.black
-    /// One step up from black so a card is a shape, not a brown wash.
-    static let surface = Color(white: 0.11)
+    /// Warm charcoal. Cards stay dark, with less of a cold gray wash.
+    static let surface = Color(red: 0.118, green: 0.102, blue: 0.086)
     static let ivory = Color.white
     static let quiet = Color(white: 0.72)
+    /// Ice. Charts and load totals, so progress is not the same lime as the next action.
+    static let accent = Color(red: 0.494, green: 0.784, blue: 0.890)
+    /// Pain bands. The number and the word stay on screen with the color.
+    static let painLow = Color(red: 0.435, green: 0.796, blue: 0.592)
+    static let painWatch = Color(red: 0.941, green: 0.706, blue: 0.161)
+    static let painHigh = Color(red: 1.0, green: 0.541, blue: 0.502)
+    static let onPainLow = Color(red: 0.063, green: 0.125, blue: 0.094)
+    static let onPainWatch = Color(red: 0.165, green: 0.110, blue: 0.0)
+    static let onPainHigh = Color(red: 0.165, green: 0.047, blue: 0.047)
     /// Rest-day bead. Neutral, so the only color on the chain is a hard day.
     static let rest = Color(white: 0.55)
     static let quietFill = Color.white.opacity(0.08)
     static let quietStroke = Color.white.opacity(0.18)
     static let cardHairline = Color.white.opacity(0.16)
+
+    static func pain(_ score: Int) -> Color {
+        if score <= 2 { return painLow }
+        if score <= 5 { return painWatch }
+        return painHigh
+    }
+
+    static func onPain(_ score: Int) -> Color {
+        if score <= 2 { return onPainLow }
+        if score <= 5 { return onPainWatch }
+        return onPainHigh
+    }
+
+    static func painBandTitle(_ score: Int) -> String {
+        if score <= 2 { return "Low" }
+        if score <= 5 { return "Watch" }
+        return "High"
+    }
+
+    static func painCaption(_ score: Int) -> String {
+        "Pain \(score) · \(painBandTitle(score))"
+    }
 }
 
 /// Lime fill. The default next action.

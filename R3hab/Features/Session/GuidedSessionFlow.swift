@@ -171,7 +171,8 @@ struct GuidedSessionFlow: View {
                                     .foregroundStyle(AppTheme.quiet)
                             }
                             HStack {
-                                Text("Pain \(log.painDuring)")
+                                Text(AppTheme.painCaption(log.painDuring))
+                                    .foregroundStyle(AppTheme.pain(log.painDuring))
                                 Spacer()
                                 if let total = TrainingLoad.summary(
                                     poundReps: lines.reduce(0) { $0 + $1.poundReps },
@@ -179,10 +180,10 @@ struct GuidedSessionFlow: View {
                                 ) {
                                     Text(total)
                                         .monospacedDigit()
+                                        .foregroundStyle(AppTheme.accent)
                                 }
                             }
                             .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(AppTheme.gold)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(16)
@@ -433,18 +434,33 @@ struct GuidedSessionFlow: View {
                     } label: {
                         Text("\(score)")
                             .font(.headline.monospacedDigit())
-                            .foregroundStyle(selected == score ? AppTheme.ink : AppTheme.ivory)
+                            .foregroundStyle(selected == score ? AppTheme.onPain(score) : AppTheme.pain(score))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 12)
                             .background(
                                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                    .fill(selected == score ? AppTheme.gold : AppTheme.quietFill)
+                                    .fill(selected == score ? AppTheme.pain(score) : AppTheme.quietFill)
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    .strokeBorder(AppTheme.pain(score), lineWidth: selected == score ? 0 : 1.5)
                             )
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Pain \(score)")
+                    .accessibilityLabel(AppTheme.painCaption(score))
                     .accessibilityIdentifier("guided-pain-\(score)")
+                    .accessibilityAddTraits(selected == score ? .isSelected : [])
                 }
+            }
+            if let selected {
+                Text(AppTheme.painCaption(selected))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(AppTheme.pain(selected))
+                    .accessibilityIdentifier("guided-pain-caption")
+            } else {
+                Text("Low is 0 to 2. Watch is 3 to 5. High is 6 to 10.")
+                    .font(.footnote)
+                    .foregroundStyle(AppTheme.quiet)
             }
         }
     }
